@@ -34,7 +34,7 @@ jobs:
             codecatcher-${{ runner.os }}-gradle-
 
       - name: Build apk
-        run: ./gradlew assembleRelease
+        run: ./gradlew assembleRelease assembleDebug
 
       - name: Decode keystore
         env:
@@ -59,9 +59,12 @@ jobs:
             --out $SIGNED_APK_PATH \
             $UNSIGNED_APK_PATH
 
+          apksigner sign --ks certificate.jks --ks-key-alias "$KEY_ALIAS" --ks-pass "pass:$JKS_PASSWORD" --key-pass "pass:$KEY_PASSWORD" --out app/build/outputs/apk/debug/CodeCatcher-dev-debug.apk app/build/outputs/apk/debug/app-debug.apk
+
       - name: Verify apk
         run: |
           apksigner verify --print-certs "app/build/outputs/apk/release/app-release-signed.apk"     
+          apksigner verify --print-certs "app/build/outputs/apk/debug/CodeCatcher-dev-debug.apk"
           cp app/build/outputs/apk/release/app-release-signed.apk app/build/outputs/apk/release/CodeCatcher-dev.apk
 
       - name: Check deploy secrets
@@ -107,6 +110,8 @@ jobs:
         uses: softprops/action-gh-release@v3
         with:
           tag_name: ${{ steps.set_tag.outputs.latest_tag }}
-          files: "app/build/outputs/apk/release/CodeCatcher-dev.apk"
+          files: |
+            app/build/outputs/apk/release/CodeCatcher-dev.apk
+            app/build/outputs/apk/debug/CodeCatcher-dev-debug.apk
         env:
           GITHUB_TOKEN: ${{ secrets.TOKEN }}
