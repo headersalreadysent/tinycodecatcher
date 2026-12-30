@@ -19,6 +19,8 @@ open class HistoryViewModel : ViewModel() {
     var perPage=30
     var history = MutableLiveData<List<Pair<String, List<CodeDao.Latest>>>>(listOf())
     var count = MutableLiveData(0)
+    private var allItems = listOf<CodeDao.Latest>()
+    private var loading = false
 
     init {
         start()
@@ -32,18 +34,26 @@ open class HistoryViewModel : ViewModel() {
     }
 
     private fun loadLatest() {
+        if (loading) return
+        loading = true
         async({ DB.get().code().getCount() }, {
             count.value = it
         })
-        async({ DB.get().code().getLatest(perPage) }, {
-            history.value =it.groupBy { it2 -> it2.code.date.dateString("MMM-YYYY") }.toList()
+        async({ DB.get().code().getLatest(perPage, offset = 0) }, {
+            allItems = it
+            history.value = allItems.groupBy { it2 -> it2.code.date.dateString("MMM-YYYY") }.toList()
+            loading = false
         })
     }
 
     fun loadMore() {
-        val size = (history.value?.sumOf { it.second.size } ?: 0) + perPage
-        async({ DB.get().code().getLatest(size) }, {
-            history.value =it.groupBy { it2 -> it2.code.date.dateString("MMM-YYYY") }.toList()
+        if (loading) return
+        loading = true
+        val loaded = history.value?.sumOf { it.second.size } ?: 0
+        async({ DB.get().code().getLatest(perPage, offset = loaded) }, {
+            allItems = allItems + it
+            history.value = allItems.groupBy { it2 -> it2.code.date.dateString("MMM-YYYY") }.toList()
+            loading = false
         })
     }
 }

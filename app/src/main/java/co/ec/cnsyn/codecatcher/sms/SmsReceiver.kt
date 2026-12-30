@@ -25,7 +25,12 @@ class SmsReceiver : BroadcastReceiver() {
             if (activeReceiverId == receiverId) {
                 //this is last registered
                 val messages = getMessageFromIntent(intent)
-                ActionRunner().runSmsList(messages)
+                val pendingResult = goAsync()
+                try {
+                    ActionRunner().runSmsList(messages, then = { pendingResult.finish() })
+                } catch (e: Exception) {
+                    pendingResult.finish()
+                }
             } else {
                 if (activeReceiverId != "") {
                     AppLogger.d(
@@ -44,9 +49,14 @@ class SmsReceiver : BroadcastReceiver() {
         val messages = mutableListOf<SmsData>()
         val now = unix()
         for (pdu in pduArray) {
-            val message = SmsMessage.createFromPdu(pdu as ByteArray, "3gpp")
-            val smsData = SmsData(message.originatingAddress ?: "", message.messageBody, now)
-            messages.add(smsData)
+            try {
+                val message = SmsMessage.createFromPdu(pdu as ByteArray, "3gpp")
+                val smsData = SmsData(message.originatingAddress ?: "", message.messageBody, now)
+                messages.add(smsData)
+            } catch (e: Exception) {
+                AppLogger.e("Failed to parse PDU", e, "SmsReceiver")
+                continue
+            }
         }
         return messages.toList()
     }

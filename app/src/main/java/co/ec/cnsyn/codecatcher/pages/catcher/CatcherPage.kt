@@ -263,9 +263,10 @@ fun CatcherPage(model: CatcherPageViewModel = viewModel(), catcherId: Int? = nul
                 }
             }
             val dayCodes by model.dayCodes.observeAsState(listOf())
+            val dayLoaded by model.dayLoaded.observeAsState(false)
             if (dayDetailSheet) {
                 DayModalBottom(
-                    dayCodes = dayCodes, close = {
+                    dayCodes = dayCodes, dayLoaded = dayLoaded, close = {
                         dayDetailSheet = false
                         model.clearDayStat()
                     }, sheetState = sheetState
@@ -361,9 +362,10 @@ fun CatcherItem(
                             scope.launch {
                                 snackbar.showSnackbar(deletedLastOneMessage)
                             }
+                        } else {
+                            changeStatus(action.detail, !enabled)
+                            enabled = !enabled
                         }
-                        changeStatus(action.detail, !enabled)
-                        enabled = !enabled
                     })
                 })
             }
@@ -611,7 +613,7 @@ fun ParamsDialog(
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun DayModalBottom(dayCodes: List<Code>, close: () -> Unit, sheetState: SheetState) {
+fun DayModalBottom(dayCodes: List<Code>, dayLoaded: Boolean, close: () -> Unit, sheetState: SheetState) {
     SkewBottomSheet(
         onDismissRequest = {
             close()
@@ -632,7 +634,7 @@ fun DayModalBottom(dayCodes: List<Code>, close: () -> Unit, sheetState: SheetSta
             )
 
 
-            if (dayCodes.isEmpty()) {
+            if (dayCodes.isEmpty() && !dayLoaded) {
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()

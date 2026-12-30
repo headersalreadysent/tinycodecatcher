@@ -26,6 +26,9 @@ interface CatcherDao : BaseDao<Catcher> {
     @Query("SELECT count(id) FROM catcher WHERE status=1")
     fun getActiveCount(): Int
 
+    @Query("DELETE FROM code WHERE catcherId=:catcherId")
+    fun deleteCodesByCatcherId(catcherId: Int)
+
     @Transaction
     @Query("SELECT * FROM catcher WHERE status=1")
     fun getActiveCatchersWithRegexes(): List<CatcherWithRegex>

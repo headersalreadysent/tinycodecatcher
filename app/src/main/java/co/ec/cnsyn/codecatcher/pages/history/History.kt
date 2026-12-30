@@ -119,7 +119,7 @@ fun History(model: HistoryViewModel = viewModel()) {
                     Alignment.TopCenter
                 ) {
                     OutlinedButton(
-                        enabled = count >= history.sumOf { it.second.size } + model.perPage,
+                        enabled = count > history.sumOf { it.second.size },
                         onClick = {
                             model.loadMore()
                         }) {

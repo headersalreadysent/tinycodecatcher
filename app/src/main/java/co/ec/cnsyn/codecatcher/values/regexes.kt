@@ -34,9 +34,9 @@ private var regexes = listOf(
 
 fun regexList(): List<Regex> {
     return regexes.map {
-        it.name = translate("regexlist_${it.key}")
-        it.description = translate("regexlist_${it.key}_desc")
-        return@map it
+        it.copy(
+            name = translate("regexlist_${it.key}"),
+            description = translate("regexlist_${it.key}_desc")
+        )
     }
-
 }

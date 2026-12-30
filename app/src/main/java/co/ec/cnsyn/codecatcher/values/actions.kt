@@ -54,9 +54,9 @@ private var actions = listOf(
 
 fun actionList(): List<Action> {
     return actions.map {
-        it.name = translate("actionlist_${it.key}")
-        it.description = translate("actionlist_${it.key}_desc")
-        return@map it
+        it.copy(
+            name = translate("actionlist_${it.key}"),
+            description = translate("actionlist_${it.key}_desc")
+        )
     }
-
 }

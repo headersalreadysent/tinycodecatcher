@@ -8,6 +8,7 @@ import android.speech.tts.TextToSpeech
 import android.widget.Toast
 import androidx.compose.foundation.layout.Column
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -69,6 +70,13 @@ class TTSAction : BaseAction {
                 }
                 //generate content
                 val messageContent = setupTexts(catcher, action, sms)
+                val engine = textToSpeech
+                engine.setOnUtteranceProgressListener(object : android.speech.tts.UtteranceProgressListener() {
+                    override fun onStart(utteranceId: String?) {}
+                    override fun onDone(utteranceId: String?) { engine.shutdown() }
+                    @Deprecated("Deprecated in Java")
+                    override fun onError(utteranceId: String?) { engine.shutdown() }
+                })
                 textToSpeech.speak(
                     messageContent,
                     TextToSpeech.QUEUE_FLUSH,
@@ -84,6 +92,7 @@ class TTSAction : BaseAction {
 
             } else {
                 // Handle TextToSpeech initialization fail or not supported
+                textToSpeech.shutdown()
 
                 Toast.makeText(
                     App.context(),
@@ -194,16 +203,19 @@ class TTSAction : BaseAction {
             }
             val defaultString = stringResource(R.string.action_TTSAction_locale_default)
             var localeList by remember { mutableStateOf(listOf(Pair("", defaultString))) }
-            textToSpeech = TextToSpeech(App.context()) { status ->
-                if (status == TextToSpeech.SUCCESS) {
-                    val availableLocales = textToSpeech.availableLanguages
-                    val list = mutableListOf(Pair("", defaultString))
-                    val appList = availableLocales?.map { locale ->
-                        return@map Pair(locale.toLanguageTag(), locale.displayLanguage)
-                    } ?: listOf()
-                    list.addAll(appList.sortedBy { it.second })
-                    localeList = list.toList()
+            DisposableEffect(Unit) {
+                textToSpeech = TextToSpeech(App.context()) { status ->
+                    if (status == TextToSpeech.SUCCESS) {
+                        val availableLocales = textToSpeech.availableLanguages
+                        val list = mutableListOf(Pair("", defaultString))
+                        val appList = availableLocales?.map { locale ->
+                            return@map Pair(locale.toLanguageTag(), locale.displayLanguage)
+                        } ?: listOf()
+                        list.addAll(appList.sortedBy { it.second })
+                        localeList = list.toList()
+                    }
                 }
+                onDispose { if (::textToSpeech.isInitialized) textToSpeech.shutdown() }
             }
             if (localeList.size > 1) {
                 ParamOptionBox(

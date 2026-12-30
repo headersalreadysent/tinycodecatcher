@@ -29,6 +29,8 @@ open class CatcherPageViewModel : ViewModel() {
 
     var dayCodes = MutableLiveData<List<Code>>(listOf())
 
+    var dayLoaded = MutableLiveData(false)
+
     init {
         start()
     }
@@ -104,15 +106,18 @@ open class CatcherPageViewModel : ViewModel() {
      * load one day stats
      */
     fun loadDayStats(catcherId: Int, start: Int) {
+        dayLoaded.value = false
         async({
             return@async DB.get().code().getCatcherDay(catcherId, start)
         }, {
             dayCodes.value = it
+            dayLoaded.value = true
         })
     }
 
     fun clearDayStat() {
         dayCodes.value = listOf()
+        dayLoaded.value = false
     }
 
     /**
@@ -120,8 +125,14 @@ open class CatcherPageViewModel : ViewModel() {
      */
     fun deleteCatcher(catcherDetail: CatcherDetail, then: () -> Unit = {  }) {
         async({
-            DB.get().catcherAction().deleteCatcher(catcherDetail.catcher.id)
-            return@async DB.get().catcher().delete(catcherDetail.catcher)
+            val db = DB.get()
+            val id = catcherDetail.catcher.id
+            db.runInTransaction(java.lang.Runnable {
+                db.catcherAction().deleteCatcher(id)
+                db.catcher().deleteCodesByCatcherId(id)
+                db.catcher().delete(catcherDetail.catcher)
+            })
+            return@async true
         }, {
             loadcatchers()
             then()

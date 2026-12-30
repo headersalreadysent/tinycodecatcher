@@ -75,6 +75,8 @@ CodeCatcher may require precise scheduling to perform actions like sending SMS a
     <string name="add_catcher_select_everybody">All Senders</string>
     <string name="add_catcher_select_specific">Specific</string>
     <string name="add_catcher_no_match">No matched text in previously matched sms messages!</string>
+    <string name="add_test_tab_older">Older</string>
+    <string name="add_test_tab_test">Test</string>
     <string name="add_catcher_set_catcher_sender">Sender</string>
     <string name="add_catcher_set_catcher_description">Description</string>
     <string name="add_catcher_set_catcher_regex">Expression</string>

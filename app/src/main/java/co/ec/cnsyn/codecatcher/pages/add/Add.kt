@@ -520,17 +520,26 @@ fun StepTest(
             )
             var tabIndex by remember { mutableIntStateOf(0) }
 
-            val tabs = listOf("Older", "Test")
+            val tabs = listOf(
+                stringResource(id = R.string.add_test_tab_older),
+                stringResource(id = R.string.add_test_tab_test)
+            )
             var matchedMessages by remember { mutableStateOf<List<AnnotatedString>?>(null) }
 
             LaunchedEffect(selectedRegex) {
                 selectedRegex?.let {
-                    val searchPattern = it.regex.toPattern().toRegex()
+                    val searchPattern = try {
+                        it.regex.toRegex()
+                    } catch (e: Exception) {
+                        matchedMessages = emptyList()
+                        return@let
+                    }
                     val filtered = olderMessages.filter { it2 ->
                         return@filter searchPattern.containsMatchIn(it2)
-                    }.map { it3 ->
-                        val matches = searchPattern.findAll(it3).toList().first().value
-                        return@map htmlToAnnotatedString(it3.replace(matches, "<b>$matches</b>"))
+                    }.mapNotNull { it3 ->
+                        val matches =
+                            searchPattern.findAll(it3).firstOrNull()?.value ?: return@mapNotNull null
+                        return@mapNotNull htmlToAnnotatedString(it3.replace(matches, "<b>$matches</b>"))
                     }
                     matchedMessages = filtered
                 }
@@ -625,8 +634,12 @@ fun StepTest(
                         )
                         selectedRegex?.let {
                             var testResponse = buildAnnotatedString { append(value) }
-                            val searchPattern = it.regex.toPattern().toRegex()
-                            val matches = searchPattern.findAll(value).toList()
+                            val searchPattern = try {
+                                it.regex.toRegex()
+                            } catch (e: Exception) {
+                                null
+                            }
+                            val matches = searchPattern?.findAll(value)?.toList() ?: emptyList()
                             if (matches.isNotEmpty()) {
                                 val match = matches.first().value
                                 val parts = value.split(match)

@@ -35,6 +35,17 @@ open class DashboardViewModel : ViewModel() {
 
     private var loadStep = MutableLiveData(0)
 
+    private val loadStepObserver = object : androidx.lifecycle.Observer<Int> {
+        override fun onChanged(value: Int) {
+            if ((loadStep.value ?: 0) > 4) {
+                viewModelScope.launch {
+                    delay(1500)
+                    MainActivity.isLoading = false
+                }
+            }
+        }
+    }
+
     var stats = MutableLiveData(mapOf("catcher" to 0, "code" to 0))
     var codes = MutableLiveData<List<CodeDao.Latest>>(listOf())
     var calendar = MutableLiveData<List<Int>>(listOf())
@@ -52,14 +63,12 @@ open class DashboardViewModel : ViewModel() {
                 calculateCatcherStats()
             }
         }
-        loadStep.observeForever {
-            if ((loadStep.value ?: 0) > 4) {
-                viewModelScope.launch {
-                    delay(1500)
-                    MainActivity.isLoading = false
-                }
-            }
-        }
+        loadStep.observeForever(loadStepObserver)
+    }
+
+    override fun onCleared() {
+        loadStep.removeObserver(loadStepObserver)
+        super.onCleared()
     }
 
 

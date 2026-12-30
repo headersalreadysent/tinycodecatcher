@@ -16,7 +16,7 @@ interface CodeDao : BaseDao<Code> {
     fun getAllItems(): List<Code>
 
 
-    @Query("SELECT sms FROM code")
+    @Query("SELECT sms FROM code ORDER BY date DESC LIMIT 200")
     fun getAllText(): List<String>
 
     @Transaction
@@ -30,8 +30,8 @@ interface CodeDao : BaseDao<Code> {
     fun getCodeWithCatcher(catcherId: Int): List<CodeWithCatcher>
 
 
-    @Query("SELECT * FROM code ORDER BY date DESC LIMIT :limit")
-    fun getLatestCodes(limit: Int = 20): List<Code>
+    @Query("SELECT * FROM code ORDER BY date DESC LIMIT :limit OFFSET :offset")
+    fun getLatestCodes(limit: Int = 20, offset: Int = 0): List<Code>
 
     @Query("SELECT * FROM code WHERE catcherId=:catcherId AND date >=:date AND date <= :date+86400")
     fun getCatcherDay(catcherId: Int, date: Int): List<Code>
@@ -121,9 +121,9 @@ GROUP BY c.sender ORDER BY count DESC LIMIT 5
     /**
      * get latest
      */
-    fun getLatest(limit: Int = 10): List<Latest> {
+    fun getLatest(limit: Int = 10, offset: Int = 0): List<Latest> {
         val db = DB.get()
-        val codes = db.code().getLatestCodes(limit)
+        val codes = db.code().getLatestCodes(limit, offset)
         val catcherIds = codes.map { it.catcherId }.toSet().toList()
 
         val catchers = db.catcher().getCatchers(catcherIds.toIntArray()).associateBy { it.id }

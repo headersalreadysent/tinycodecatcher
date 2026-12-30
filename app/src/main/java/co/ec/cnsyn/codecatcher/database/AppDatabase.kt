@@ -22,7 +22,7 @@ import co.ec.cnsyn.codecatcher.database.servicelog.ServiceLogDao
                ServiceLog::class],
     views = [CatcherWithActions::class],
     version = 1,
-    exportSchema = false,
+    exportSchema = true,
 )
 abstract class AppDatabase : RoomDatabase() {
 

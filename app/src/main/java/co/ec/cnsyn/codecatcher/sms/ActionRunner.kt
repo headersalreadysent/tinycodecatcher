@@ -45,9 +45,17 @@ class ActionRunner {
     ) {
         //load all searchers
         async({ DB.get().catcher().getActiveCatchersWithRegexes() }, { catchers ->
-            val catcherList=catchers.sortedByDescending { it.regex.regex.length }
+            val catcherList = catchers.sortedByDescending { it.regex.regex.length }
+            val compiled = mutableMapOf<CatcherWithRegex, Regex>()
+            for (c in catcherList) {
+                try {
+                    compiled[c] = c.regex.regex.toRegex()
+                } catch (e: Exception) {
+                    AppLogger.e("invalid regex ${c.regex.regex}", e, "ActionRunner")
+                }
+            }
             messages.forEach { sms ->
-                testCatchers(sms, catcherList, match)
+                testCatchers(sms, catcherList, match, compiled)
             }
             then()
         })
@@ -59,7 +67,8 @@ class ActionRunner {
      */
     private fun testCatchers(
         sms: SmsData, catchers: List<CatcherWithRegex>,
-        match: (sms: SmsData) -> Unit = { }
+        match: (sms: SmsData) -> Unit = { },
+        compiled: Map<CatcherWithRegex, Regex> = emptyMap()
     ) {
         //filter for senders
         val filtered =
@@ -69,14 +78,14 @@ class ActionRunner {
             .filter { it.catcher.sender != "" }
             .forEach {
                 if (!matched) {
-                    matched = runOneCatcher(sms, it, match)
+                    matched = runOneCatcher(sms, it, match, compiled)
                 }
             }
         if (!matched) {
             filtered.filter { it.catcher.sender == "" }
                 .forEach {
                     if (!matched) {
-                        matched = runOneCatcher(sms, it, match)
+                        matched = runOneCatcher(sms, it, match, compiled)
                     }
                 }
         }
@@ -86,15 +95,10 @@ class ActionRunner {
 
     private fun runOneCatcher(
         sms: SmsData, catcher: CatcherWithRegex,
-        match: (sms: SmsData) -> Unit = { }
+        match: (sms: SmsData) -> Unit = { },
+        compiled: Map<CatcherWithRegex, Regex> = emptyMap()
     ): Boolean {
-        //make pattern
-        val searchPattern = try {
-            catcher.regex.regex.toRegex()
-        } catch (e: Exception) {
-            AppLogger.e("invalid regex ${catcher.regex.regex}", e, "ActionRunner")
-            return false
-        }
+        val searchPattern = compiled[catcher] ?: return false
         AppLogger.d("regex test ${catcher.regex.regex} run on ${sms.body} => ${searchPattern.containsMatchIn(sms.body)}")
         if (searchPattern.containsMatchIn(sms.body)) {
             match(sms)
