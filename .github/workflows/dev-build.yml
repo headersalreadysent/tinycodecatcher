@@ -64,6 +64,30 @@ jobs:
           apksigner verify --print-certs "app/build/outputs/apk/release/app-release-signed.apk"     
           cp app/build/outputs/apk/release/app-release-signed.apk app/build/outputs/apk/release/CodeCatcher-dev.apk
 
+      - name: Check deploy secrets
+        id: deploy_secrets
+        env:
+          SSH_HOST_VALUE: ${{ secrets.SSH_HOST }}
+        run: |
+          if [ -n "$SSH_HOST_VALUE" ]; then
+            echo "configured=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "configured=false" >> "$GITHUB_OUTPUT"
+            echo "::warning::SSH deploy secrets are not configured; skipping APK deploy."
+          fi
+
+      - name: Deploy APK to server
+        if: steps.deploy_secrets.outputs.configured == 'true'
+        uses: appleboy/scp-action@v1
+        with:
+          host: ${{ secrets.SSH_HOST }}
+          username: ${{ secrets.SSH_USER }}
+          key: ${{ secrets.SSH_KEY }}
+          port: ${{ secrets.SSH_PORT || 65000 }}
+          source: app/build/outputs/apk/release/CodeCatcher-dev.apk
+          target: ${{ secrets.SSH_TARGET_DIR }}
+          strip_components: 5
+
       - name: Generate a tag name
         id: set_tag
         run: |      
