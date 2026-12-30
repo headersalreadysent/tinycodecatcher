@@ -61,7 +61,7 @@ You can install CodeCatcher from [F-Droid](https://f-droid.org/) or build the ap
 
 3. Install the APK on your Android device:
    ```bash
-   adb install app/build/outputs/apk/release/app-release.apk
+   adb install app/build/outputs/apk/release/app-release-unsigned.apk
    ```
 
 ## How to Use
