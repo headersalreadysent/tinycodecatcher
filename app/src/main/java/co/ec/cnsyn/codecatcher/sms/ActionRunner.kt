@@ -89,13 +89,18 @@ class ActionRunner {
         match: (sms: SmsData) -> Unit = { }
     ): Boolean {
         //make pattern
-        val searchPattern = catcher.regex.regex.toPattern().toRegex()
+        val searchPattern = try {
+            catcher.regex.regex.toRegex()
+        } catch (e: Exception) {
+            AppLogger.e("invalid regex ${catcher.regex.regex}", e, "ActionRunner")
+            return false
+        }
         AppLogger.d("regex test ${catcher.regex.regex} run on ${sms.body} => ${searchPattern.containsMatchIn(sms.body)}")
         if (searchPattern.containsMatchIn(sms.body)) {
             match(sms)
             val code = try {
                 searchPattern.findAll(sms.body).toList().first().value
-            } catch (e: Error) {
+            } catch (e: Exception) {
                 ""
             }
             catcher.catcher.catchCount++
@@ -119,7 +124,7 @@ class ActionRunner {
                 //after inserted run actions
                 runActions(sms, catcher)
             }, {
-                error(it)
+                AppLogger.e("ActionRunner db error", it, "ActionRunner")
             })
             return true
         }

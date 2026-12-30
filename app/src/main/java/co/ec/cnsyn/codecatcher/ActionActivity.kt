@@ -22,7 +22,7 @@ class ActionActivity : ComponentActivity() {
         //in some android versions multiple notification make mistake on destination extra
         //To eliminate this problem i use a second activity. maybe my mistake
 
-        if (intent.action == "co.ec.cnsyn.codecatcher.DEBUG") {
+        if (BuildConfig.DEBUG && intent.action == "co.ec.cnsyn.codecatcher.DEBUG") {
             val settings = Settings(applicationContext)
             val component = ComponentName(this, DebugActivity::class.java)
             AppLogger.d(

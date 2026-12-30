@@ -41,6 +41,7 @@ class App : Application() {
         settings.putInt("lastStart", now);
 
 
+        DB.getDatabase(this)
         SmsService.setupService(applicationContext)
     }
 

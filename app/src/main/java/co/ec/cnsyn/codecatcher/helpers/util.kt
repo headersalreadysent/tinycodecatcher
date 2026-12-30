@@ -67,6 +67,8 @@ fun htmlToAnnotatedString(html: String, source: AnnotatedString.Builder? = null)
                         append(html.substring(i, end))
                     }
                     i = end + 4 // Skip past "</b>"
+                } else {
+                    builder.append("<b>")
                 }
             }
 
@@ -78,6 +80,8 @@ fun htmlToAnnotatedString(html: String, source: AnnotatedString.Builder? = null)
                         append(html.substring(i, end))
                     }
                     i = end + 4 // Skip past "</i>"
+                } else {
+                    builder.append("<i>")
                 }
             }
 

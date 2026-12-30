@@ -38,16 +38,13 @@
         </activity>
         <activity
             android:name=".ActionActivity"
-            android:exported="true"
+            android:exported="false"
             android:theme="@style/Theme.Transparent">
-            <intent-filter>
-                <action android:name="co.ec.cnsyn.codecatcher.DEBUG" />
-            </intent-filter>
         </activity>
         <activity
             android:name=".DebugActivity"
             android:label="CodeCatcher Debug"
-            android:exported="true"
+            android:exported="false"
             android:enabled="false">
         </activity>
         <service android:name=".sms.SmsService"
@@ -66,7 +63,7 @@
 
         <receiver android:name=".sms.BootReceiver"
             android:enabled="true"
-            android:exported="true"
+            android:exported="false"
             android:permission="android.permission.RECEIVE_BOOT_COMPLETED">
             <intent-filter>
                 <action android:name="android.intent.action.BOOT_COMPLETED" />

@@ -157,11 +157,10 @@ class TTSAction : BaseAction {
         if(volumeChanged){
             try {
                 val audioManager = App.context().getSystemService(Context.AUDIO_SERVICE) as AudioManager
-                //restore
-                mode = audioManager.ringerMode
-                volume = audioManager.getStreamVolume(AudioManager.STREAM_MUSIC)
+                //restore saved originals, not current (already modified) values
                 audioManager.ringerMode = mode
                 audioManager.setStreamVolume(AudioManager.STREAM_MUSIC, volume, 0)
+                volumeChanged = false
             } catch (e:Throwable){
                 AppLogger.e("volume cant be changed", e)
             }
