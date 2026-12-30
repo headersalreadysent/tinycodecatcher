@@ -66,6 +66,13 @@ class ExceptionHandler(private val context: Context) : Thread.UncaughtExceptionH
 
     companion object {
 
+        private fun pruneCrashLogs(dir: File) {
+            val files = dir.listFiles { f -> f.name.startsWith("crash_report_") }
+                ?.sortedBy { it.name } ?: return
+            // keep at most 50 crash files; delete oldest beyond 50
+            files.drop(50).forEach { it.delete() }
+        }
+
         fun getLogDirectory(context: Context): File {
             val logDir = File(context.filesDir, "crash")
             if (!logDir.exists()) {
@@ -153,6 +160,8 @@ class ExceptionHandler(private val context: Context) : Thread.UncaughtExceptionH
                     writer.println(sw.toString())
                 }
             }
+            // keep crash files bounded (at most 50)
+            pruneCrashLogs(logDir)
         }
 
     }

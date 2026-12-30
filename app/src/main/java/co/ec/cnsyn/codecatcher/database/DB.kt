@@ -98,6 +98,7 @@ object DB {
         }
 
     }
+    }
 
 
     private fun randomAction(n: Int, range: IntRange): List<Int> {

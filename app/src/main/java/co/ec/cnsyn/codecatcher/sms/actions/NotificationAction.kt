@@ -27,7 +27,6 @@ import co.ec.cnsyn.codecatcher.database.relations.CatcherWithRegex
 import co.ec.cnsyn.codecatcher.helpers.translate
 import co.ec.cnsyn.codecatcher.sms.SmsData
 import co.ec.cnsyn.codecatcher.ui.theme.secondaryLight
-import kotlin.random.Random
 
 
 class NotificationAction : BaseAction {
@@ -78,11 +77,11 @@ class NotificationAction : BaseAction {
                 .setAutoCancel(true)
                 .setContentIntent(pendingHistoryIntent)
             notificationManager?.notify(
-                action.actionId * Random.nextInt(1, 300),
+                action.actionId * 1000 + catcher.catcher.id,
                 notificationBuilder.build()
             )
             return true
-        } catch (e: Error) {
+        } catch (e: Exception) {
             Toast.makeText(
                 context,
                 translate("action_NotificationAction_error"), Toast.LENGTH_LONG

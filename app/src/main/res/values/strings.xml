@@ -25,6 +25,9 @@ CodeCatcher can automate responses or forward SMS messages based on predefined r
     <string name="dashboard_permission_SET_ALARM_help"><![CDATA[
 CodeCatcher may require precise scheduling to perform actions like sending SMS at specific times. This ensures that tasks can be executed reliably and in accordance with user-defined rules.
     ]]></string>
+    <string name="settings">Settings</string>
+    <string name="no_settings">No settings</string>
+    <string name="star">Star</string>
     <string name="dashboard_permission_needs_some_permission">Code Catcher need some permissions:</string>
     <string name="dashboard_stat_catcher_count">Catcher Count</string>
     <string name="dashboard_stat_code_count">Code Count</string>

@@ -38,7 +38,7 @@ class SmsAction : BaseAction {
         action: CatcherWithActions,
         sms: SmsData
     ): Boolean {
-        val smsManager =  SmsManager.getDefault()
+        val smsManager = App.context().getSystemService(SmsManager::class.java)
         val params = try {
             action.params()
         } catch (e: Exception) {
@@ -68,7 +68,7 @@ class SmsAction : BaseAction {
                     ).show()
                 }
                 return true
-            } catch (err: Error) {
+            } catch (err: Exception) {
 
                 Toast.makeText(
                     App.context(),

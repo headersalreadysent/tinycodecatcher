@@ -12,7 +12,6 @@ import java.util.Locale
 object AppLogger {
     private const val DEFAULT_TAG = "CodeCatcher"
     private const val LOG_FILE_NAME = "app_logs.txt"
-    private val dateFormat = SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.getDefault())
 
     private fun getTag(customTag: String?): String {
         return if (customTag.isNullOrEmpty()) {
@@ -23,7 +22,7 @@ object AppLogger {
     }
 
     private fun getCurrentTime(): String {
-        return dateFormat.format(Date())
+        return SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.getDefault()).format(Date())
     }
 
     private fun appendLogToFile(message: String) {

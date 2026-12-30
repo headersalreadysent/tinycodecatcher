@@ -9,11 +9,11 @@ import kotlinx.coroutines.flow.filterIsInstance
 import kotlin.coroutines.coroutineContext
 
 object EventBus {
-    private val _events = MutableSharedFlow<Any>()
+    private val _events = MutableSharedFlow<Any>(extraBufferCapacity = 16)
     val events = _events.asSharedFlow()
 
     suspend fun publish(event: Any) {
-        _events.emit(event)
+        _events.tryEmit(event)
     }
 
     suspend inline fun <reified T> subscribe(crossinline onEvent: (T) -> Unit) {

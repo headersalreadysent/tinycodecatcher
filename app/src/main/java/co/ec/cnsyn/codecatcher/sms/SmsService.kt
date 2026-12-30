@@ -69,7 +69,7 @@ class SmsService : Service() {
                 PendingIntent.getBroadcast(
                     context, 0,
                     Intent(context, BootReceiver::class.java),
-                    PendingIntent.FLAG_MUTABLE
+                    PendingIntent.FLAG_IMMUTABLE
                 )
 
             val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
@@ -170,12 +170,18 @@ class SmsService : Service() {
             startForeground(45, generateServiceNotification())
             //re register sms receiver
             AppLogger.d("Sms Service generated [$serviceId]", "service")
+            receiver?.let {
+                try {
+                    applicationContext.unregisterReceiver(it)
+                } catch (_: Throwable) {
+                }
+            }
             receiver = SmsReceiver.register(applicationContext)
             //calculate hashes
             hashes = serviceId.split("-").last() + " - " + (receiver?.receiverId?.split("-")
                 ?.last() ?: "")
             AppLogger.d("Receiver added", "service")
-        } catch (e: Error) {
+        } catch (e: Exception) {
             //re setup
             AppLogger.e("Service starting error", e, "service")
             stopSelf()

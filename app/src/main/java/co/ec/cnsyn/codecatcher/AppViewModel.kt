@@ -40,6 +40,8 @@ open class AppViewModel : ViewModel() {
             EventBus.subscribe<CatcherSaved> {
                 calculatePermissions()
             }
+        }
+        viewModelScope.launch {
             delay(3000)
             calculatePermissions()
         }

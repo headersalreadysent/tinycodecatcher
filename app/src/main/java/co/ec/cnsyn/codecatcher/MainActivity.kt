@@ -387,7 +387,7 @@ fun GiveStarArea(){
             Icon(Icons.TwoTone.Star, contentDescription = "github star",
                 tint = MaterialTheme.colorScheme.onSurface,
                 modifier = Modifier.size(18.dp))
-            Text(text = "Star", modifier = Modifier.padding(start = 8.dp),
+            Text(text = stringResource(id = R.string.star), modifier = Modifier.padding(start = 8.dp),
 
                 fontSize = 12.sp,)
             Text(text = "+1", modifier = Modifier.padding(start = 4.dp)

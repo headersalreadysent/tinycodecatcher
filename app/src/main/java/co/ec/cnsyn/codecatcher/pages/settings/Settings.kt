@@ -42,7 +42,7 @@ fun SettingsModal(
         Column(modifier = Modifier.fillMaxWidth()) {
             val settings = LocalSettings.current
             Text(
-                text = "Settings",
+                text = stringResource(id = R.string.settings),
                 style = MaterialTheme.typography.bodyLarge.copy(
                     color = MaterialTheme.colorScheme.primary,
                     fontWeight = FontWeight.Bold
